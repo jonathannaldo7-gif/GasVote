@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Database\Turso\TursoPdo;
+use Illuminate\Database\Connection;
+use Illuminate\Database\SQLiteConnection;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +14,33 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        Connection::resolverFor('turso', function ($connection, string $database, string $prefix, array $config): SQLiteConnection {
+            $url = (string) ($config['endpoint'] ?? '');
+            $token = (string) ($config['token'] ?? '');
+
+            return new SQLiteConnection(
+                new TursoPdo($url, $token),
+                $database !== '' ? $database : 'turso',
+                $prefix,
+                $config,
+            );
+        });
+
         if (! $this->app->environment('production')) {
+            return;
+        }
+
+        $tursoUrl = (string) config('database.connections.turso.endpoint');
+        $tursoToken = (string) config('database.connections.turso.token');
+
+        if ($tursoUrl !== '' && $tursoToken !== '') {
+            config([
+                'database.default' => 'turso',
+                'session.driver' => 'cookie',
+                'cache.default' => 'array',
+                'queue.default' => 'sync',
+            ]);
+
             return;
         }
 

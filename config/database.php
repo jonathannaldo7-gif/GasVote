@@ -44,6 +44,15 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+        'turso' => [
+            'driver' => 'turso',
+            'endpoint' => env('TURSO_DATABASE_URL'),
+            'token' => env('TURSO_AUTH_TOKEN'),
+            'database' => 'turso',
+            'prefix' => '',
+            'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),
